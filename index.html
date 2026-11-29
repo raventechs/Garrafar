@@ -366,6 +366,7 @@ var __rtPWA = (function() {
     <div class="pin-title">🔐 Clientes · RavenTechs</div>
     <div id="admLista" style="font-size:.8rem;margin-bottom:12px">Cargando…</div>
     <button class="btn-secondary" onclick="exportarCSV()">Exportar CSV</button>
+    <a class="btn-secondary" href="muestrario.html" style="display:block;text-align:center;text-decoration:none">🖥️ Muestrario en vivo</a>
     <button class="btn-secondary" onclick="cerrarPinModal()">Cerrar</button>
   </div>
 </div>
@@ -541,6 +542,8 @@ var __rtPWA = (function() {
 <script type="module">
 // ═══════════════════════════════════════════
 //  EmpresAR v2.0 — Gestión de Documentación
+//  v2.2 (29/11/2026): MUESTRARIO EN VIVO (muestrario.html): arriba el panel y abajo la carga de documentos,
+//  misma cuenta; lo que se carga abajo aparece arriba al instante. Solo con ?muestra=1. Sin cambios en reglas.
 //  RavenTechs 2026 — Firebase: empresar-ec7b7
 // ═══════════════════════════════════════════
 import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -560,6 +563,18 @@ const app  = initializeApp({
 });
 const auth = getAuth(app);
 const db   = getFirestore(app);
+
+/* ══ MUESTRARIO (pantalla doble) ══
+   muestrario.html abre la app dos veces con la misma cuenta: arriba el panel (?vista=dashboard) y abajo
+   la carga de documentos (?vista=docs). Los datos ya llegan en tiempo real (onSnapshot).
+   Sin ?muestra=1 todo funciona igual que siempre. */
+const _MQS = new URLSearchParams(location.search);
+const MUESTRA = _MQS.get('muestra') === '1';
+const MUESTRA_VISTA = MUESTRA && ['dashboard','docs','ajustes'].includes(_MQS.get('vista')) ? _MQS.get('vista') : null;
+function muestraAviso(tipo, txt, extra) {
+  if (!MUESTRA || parent === window) return;
+  try { parent.postMessage(Object.assign({ rtMuestra: true, tipo, txt: txt || '', vista: MUESTRA_VISTA || 'dashboard' }, extra || {}), location.origin); } catch(_) {}
+}
 window.auth = auth;
 
 // ── ESTADO ──
@@ -755,6 +770,7 @@ window.guardarDoc = async function() {
       data.createdAt = serverTimestamp();
       await addDoc(collection(db, 'usuarios', me.uid, 'documentos'), data);
       toast('Documento guardado');
+      muestraAviso('marca', 'Documento: ' + nombre + ' · ' + estadoDoc(vencimiento, alertaDias || 15).label);
     }
     cerrarModalDoc();
   } catch(e) {
@@ -1055,7 +1071,7 @@ window.loginGoogle = async function() {
 onAuthStateChanged(auth, async user => {
   if (!user) { showScreen('screen-login'); return; }
   me = user;
-  chequearBackupDiario();   // v2.1: backup automático diario (antes no existía)
+  if (!MUESTRA) chequearBackupDiario();   // v2.1: backup automático diario (antes no existía)
 
   // Cargar/crear perfil usuario
   const userRef = doc(db, 'usuarios', user.uid);
@@ -1093,9 +1109,10 @@ onAuthStateChanged(auth, async user => {
   const hoy = new Date().toISOString().slice(0,10);
   const ultimo = localStorage.getItem('empresar-backup-' + user.uid);
   document.getElementById('ultimoBackup').textContent = ultimo || '—';
-  if (ultimo !== hoy) setTimeout(() => generarBackup(true), 5000);
+  if (ultimo !== hoy && !MUESTRA) setTimeout(() => generarBackup(true), 5000);
 
   cargarDocs();
+  if (MUESTRA_VISTA) navTo(MUESTRA_VISTA, document.querySelector('.nav-item[data-page=' + MUESTRA_VISTA + ']'));
 });
 
 // ── OFFLINE ──
