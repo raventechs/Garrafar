@@ -1,6 +1,6 @@
 // sw-empresar.js — Service Worker EmpresAR v2.0
 // P3 ROBUSTEZ: shell offline + clone fix
-const CACHE = 'empresar-v2.4';
+const CACHE = 'empresar-v2.5';
 const SHELL = [
   '/Garrafar/',
   '/Garrafar/index.html',
