@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#12161D">
 <title>EmpresAR — Gestión de Documentos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-512-apple-180.png">
@@ -353,6 +353,72 @@ var __rtPWA = (function() {
 </script>
 <script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
 (function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='#rtCartel{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
+<!-- RavenTechs · Diseño base v1 (2026-12-27): solo aspecto. Letras, colores y botones en verde oliva, modo claro u oscuro según el teléfono. No cambia documentos, vencimientos, cuentas ni datos guardados. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style id="raventechs-base">
+  @font-face{font-family:"RT Cifras";src:url("fuentes/rt-cifras.woff2") format("woff2");font-weight:100 900;font-stretch:62.5% 125%;font-display:swap;unicode-range:U+30-39}
+  /* Oscuro: base RavenTechs con verde oliva */
+  :root{
+    --bg:#12161D; --surface:#1B212B; --surface2:#252C38;
+    --border:#333C4A; --text:#EDF0F5; --muted:#9AA3B2;
+    --accent:#B3BF63; --on-accent:#1C2008;
+    --ok:#4CC38A; --warn:#F2B84B; --danger:#F07A6A;
+    --font:'RT Cifras','Atkinson Hyperlegible',system-ui,sans-serif;
+    --display:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif;
+    --rt-edge:color-mix(in srgb,var(--accent) 72%,#000); --rt-drop:color-mix(in srgb,var(--accent) 55%,#000);
+    color-scheme:dark;
+  }
+  /* Claro: sigue al teléfono */
+  @media (prefers-color-scheme:light){:root{
+    --bg:#EEF1F5; --surface:#FFFFFF; --surface2:#E3E8EF;
+    --border:#C9D1DD; --text:#141A23; --muted:#566173;
+    --accent:#5C6A1E; --on-accent:#FFFFFF;
+    --ok:#1E8550; --warn:#9A6414; --danger:#B4362A;
+    color-scheme:light;
+  }
+  .doc-icon{background:var(--surface2)!important}}
+  body,input,button,select,textarea{font-family:var(--font)!important}
+  h1,h2,h3,.login-logo,.topbar-logo,.page-title,.modal-title,.demo-title,.pin-title,.stat-n{font-family:var(--display)!important;font-stretch:112%}
+  .stat-n,.doc-vencimiento{font-variant-numeric:tabular-nums}
+  .login-sub{text-transform:none;letter-spacing:0;font-size:.85rem}
+  .login-logo span,.topbar-logo span{color:var(--text)}
+
+  /* Botón principal: tecla que se hunde al tocarla */
+  .btn-primary,.btn-contacto,.cat-btn.active,.fab{
+    background:var(--accent)!important; color:var(--on-accent)!important; border:1.5px solid var(--rt-edge)!important;
+    box-shadow:0 3px 0 var(--rt-drop)!important; border-radius:12px!important; letter-spacing:0!important;
+    transition:transform .08s,box-shadow .08s!important}
+  .cat-btn.active{box-shadow:0 2px 0 var(--rt-drop)!important;border-radius:999px!important}
+  .fab{border-radius:50%!important}
+  .btn-primary:active,.btn-contacto:active,.fab:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--rt-drop)!important}
+  /* Botón secundario: tecla clara */
+  .btn-secondary{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:12px!important;
+    box-shadow:0 3px 0 var(--border)!important;transition:transform .08s,box-shadow .08s!important}
+  .btn-secondary:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--border)!important}
+  .btn-google{border:1px solid #C9D1DD;box-shadow:0 3px 0 #9AA3B2;transition:transform .08s,box-shadow .08s}
+  .btn-google:active{transform:translateY(2px);box-shadow:0 1px 0 #9AA3B2}
+  .cat-btn:not(.active){background:var(--surface);color:var(--text);border:1px solid var(--border)}
+  .nav-item.active{color:var(--accent);font-weight:700}
+
+  /* Tarjetas planas */
+  .doc-card,.stat-card,.card,.modal,.pin-box{box-shadow:none;border-radius:14px}
+  .card{background:var(--surface);border:1px solid var(--border);padding:16px;margin-bottom:12px}
+  .doc-card.vigente{border-color:var(--border)}
+  .modal-overlay,#pinModal{background:rgba(8,11,16,.72)}
+  #toast{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-left:4px solid var(--accent)!important}
+  #offlineBanner{background:#5A3B12;color:#FBE6C2}
+
+  /* Sello RavenTechs al pie de la entrada */
+  #screen-login > div::after{content:"Hecho por RavenTechs";display:block;margin:28px auto 0;padding-left:22px;width:max-content;
+    font:600 13px/18px var(--display);font-stretch:112%;color:var(--muted);
+    background:no-repeat left center/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23768194' d='M6 30 L18 14 Q24 7 32 10 L44 14 L33 18 Q36 26 30 33 L22 41 L20 33 L10 36 Z'/%3E%3C/svg%3E")}
+  :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent)!important;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.btn-primary,.btn-secondary,.btn-google,.fab,.btn-contacto{transition:none!important}}
+</style>
+<script>/* Diseño base: color de la barra del teléfono según modo claro u oscuro. */
+(function(){var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  function pintar(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(mq&&mq.matches)?'#EEF1F5':'#12161D';}
+  pintar();if(mq){if(mq.addEventListener)mq.addEventListener('change',pintar);else if(mq.addListener)mq.addListener(pintar);}})();</script>
 </head>
 <body>
 
@@ -546,6 +612,7 @@ var __rtPWA = (function() {
 //  EmpresAR v2.0 — Gestión de Documentación
 //  v2.2 (29/11/2026): MUESTRARIO EN VIVO (muestrario.html): arriba el panel y abajo la carga de documentos,
 //  misma cuenta; lo que se carga abajo aparece arriba al instante. Solo con ?muestra=1. Sin cambios en reglas.
+//  v2.3 (27/12/2026): diseño base RavenTechs en verde oliva, modo claro u oscuro según el teléfono (solo aspecto).
 //  RavenTechs 2026 — Firebase: empresar-ec7b7
 // ═══════════════════════════════════════════
 import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
